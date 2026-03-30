@@ -136,32 +136,42 @@ def inward_theta(center_xy: np.ndarray, poly_center: np.ndarray) -> float:
 
 def safe_boundary_spawn_poses(n: int, seed: int = 0) -> np.ndarray:
     """
-    Create n starting poses placed around the boundary (not bottom lineup),
-    then shuffle them so the initial order is randomized.
+    Create n starting poses placed evenly around the boundary.
+    Works for ANY n (including 4).
     """
     rng = random.Random(seed)
 
     pts = []
 
-    # 3 bottom, 2 right, 2 top, 2 left = 9 total
-    xs_bottom = np.linspace(X_SAFE_MIN + 0.20, X_SAFE_MAX - 0.20, 3)
-    for x in xs_bottom:
+    # distribute points evenly along the perimeter
+    per_side = max(1, n // 4)
+    remainder = n - 4 * per_side
+
+    counts = [per_side] * 4
+    for i in range(remainder):
+        counts[i] += 1
+
+    # bottom
+    xs = np.linspace(X_SAFE_MIN + 0.2, X_SAFE_MAX - 0.2, counts[0])
+    for x in xs:
         pts.append(np.array([x, Y_SAFE_MIN], dtype=float))
 
-    ys_right = np.linspace(Y_SAFE_MIN + 0.45, Y_SAFE_MAX - 0.45, 2)
-    for y in ys_right:
+    # right
+    ys = np.linspace(Y_SAFE_MIN + 0.2, Y_SAFE_MAX - 0.2, counts[1])
+    for y in ys:
         pts.append(np.array([X_SAFE_MAX, y], dtype=float))
 
-    xs_top = np.linspace(X_SAFE_MAX - 0.40, X_SAFE_MIN + 0.40, 2)
-    for x in xs_top:
+    # top
+    xs = np.linspace(X_SAFE_MAX - 0.2, X_SAFE_MIN + 0.2, counts[2])
+    for x in xs:
         pts.append(np.array([x, Y_SAFE_MAX], dtype=float))
 
-    ys_left = np.linspace(Y_SAFE_MAX - 0.45, Y_SAFE_MIN + 0.45, 2)
-    for y in ys_left:
+    # left
+    ys = np.linspace(Y_SAFE_MAX - 0.2, Y_SAFE_MIN + 0.2, counts[3])
+    for y in ys:
         pts.append(np.array([X_SAFE_MIN, y], dtype=float))
 
-    if len(pts) != n:
-        raise ValueError(f"Expected {n} boundary points, got {len(pts)}")
+    pts = pts[:n]  # trim if extra
 
     rng.shuffle(pts)
 
